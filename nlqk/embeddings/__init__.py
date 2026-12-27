@@ -52,7 +52,7 @@ def get_openai_embeddings(wordlist: List[str], api_key = '', model_name: str = '
         # check environment variable OPENAI_API_KEY
         api_key = os.environ.get('OPENAI_API_KEY')
         if not api_key:
-            raise ValueError(f"Attempted OpenAI API call without API-key. Provide a valid value for 'api_key' or set the API-key in the environment variable OPENAI_API_KEY.")
+            raise ValueError("Attempted OpenAI API call without API-key. Provide a valid value for 'api_key' or set the API-key in the environment variable OPENAI_API_KEY.")
     # TODO call openai api
     return np.array([])
 

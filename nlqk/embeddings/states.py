@@ -12,7 +12,6 @@ Quantum state functions and tools.
 
 
 from nlqk._backend import expm, np
-# from typing import Union, Sequence
 
 
 def hamiltonian_to_state(H: np.ndarray) -> np.ndarray:

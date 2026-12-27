@@ -19,10 +19,9 @@ def get_data_folder() -> Path:
     """Get the path to the data folder for NLQK.
     As a side-effect the folder is created if it does not exist.
     Returns:
-            """
-    if platform == "linux" or platform == "linux2":
-        data_directory = Path.home() / defaults.DATA_FOLDER_NAME
-    elif platform == "darwin":
+        Path: the data folder in the user's home folder, or the current folder on an unknown platform.
+    """
+    if platform in ("linux", "linux2", "darwin"):
         data_directory = Path.home() / defaults.DATA_FOLDER_NAME
     elif platform == "win32":
         data_directory = Path.home() / defaults.DATA_FOLDER_WIN / defaults.DATA_FOLDER_NAME
@@ -34,7 +33,3 @@ def get_data_folder() -> Path:
         data_directory.mkdir(parents=True)
 
     return data_directory
-
-
-
-
