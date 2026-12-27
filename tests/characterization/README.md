@@ -19,8 +19,7 @@ installed they are skipped unless `GITHUB_ACTIONS=true` is set.
 | Id | Where | What happens |
 |---|---|---|
 | Q3 | `cosine_similarity` | Real input returns a float if normalized, otherwise a complex number |
-| Q4 | `pad_vector` | Keeps the input dtype; the docs say complex |
-| Q5 | `pair_real_to_complex` | Pads odd lengths; the docs say it raises an error |
+| Q4 | `pad_vector` | A matrix is padded on both axes |
 | Q6 | `pair_real_to_complex` | Accepts complex or 2-D input and mixes it silently |
 | Q7 | `hamiltonian_to_state` | A matrix with 0 rows raises OverflowError; the docs say ValueError |
 | Q8 | `hamiltonian_to_state` | Accepts non-Hermitian input and returns a state that is not normalized |

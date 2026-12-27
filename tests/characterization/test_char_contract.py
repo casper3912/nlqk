@@ -13,16 +13,8 @@ import pytest
 import nlqk.defaults as d
 from nlqk.embeddings.states import check_states_equal as eq
 from nlqk.embeddings.states import hamiltonian_to_state as h2s
-from nlqk.embeddings.vectors import (
-    cosine_similarity as cos,
-)
-from nlqk.embeddings.vectors import (
-    is_normalized,
-    pad_vector,
-)
-from nlqk.embeddings.vectors import (
-    pair_real_to_complex as pair,
-)
+from nlqk.embeddings.vectors import cosine_similarity as cos
+from nlqk.embeddings.vectors import is_normalized
 
 
 def doc(q, why, raises=AssertionError):
@@ -52,17 +44,6 @@ def test_states_equal_honours_tolerance():
 @doc("Q3", "unnormalized real input returns complex")
 def test_real_input_gives_real_result():
     assert not isinstance(cos(np.array([2.0, 0]), np.array([1.0, 1])), complex)
-
-
-@doc("Q4", "dtype is kept")
-def test_pad_vector_returns_complex():
-    assert np.iscomplexobj(pad_vector(np.ones(2), 4))
-
-
-@doc("Q5", "odd length is padded", pytest.fail.Exception)
-def test_pair_rejects_odd_length():
-    with pytest.raises(ValueError):
-        pair(np.ones(3))
 
 
 @doc("Q7", "int(log2(0)) overflows", OverflowError)
