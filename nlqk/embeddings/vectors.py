@@ -70,7 +70,7 @@ def is_normalized(vector: np.ndarray, tolerance: float=1e-9) -> bool:
     Returns:
         bool: True if the vector is normalized, False otherwise.
     """
-    if np.isclose(np.linalg.norm(vector), 1.0, atol=tolerance):
+    if np.isclose(np.linalg.norm(vector), 1.0, rtol=0, atol=tolerance):
         return True
     return False
 
