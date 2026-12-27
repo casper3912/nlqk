@@ -1,3 +1,4 @@
+import inspect
 import re
 from pathlib import Path
 
@@ -30,9 +31,8 @@ def test_defaults(name, val):
     assert getattr(d, name) == val
 
 
-@pytest.mark.quirk("Q12")
 def test_model_table():
-    assert d.OPEN_AI_EMBEDDING_MODELS == dict(zip(MODELS, (1536, 3072, 1535)))
+    assert d.OPEN_AI_EMBEDDING_MODELS == dict(zip(MODELS, (1536, 3072, 1536)))
 
 
 # ---------- get_data_folder
@@ -78,10 +78,14 @@ def test_get_embeddings_stub(words):
     assert get_embeddings(words).shape == (0,)
 
 
-@pytest.mark.quirk("Q10")
-def test_openai_default_model_is_invalid():
+def test_openai_default_model_is_valid():
+    assert inspect.signature(oai).parameters["model_name"].default == "text-embedding-3-large"
+    assert oai(["cat"], "key").size == 0  # still a stub, see Q11
+
+
+def test_openai_invalid_model_message():
     with pytest.raises(ValueError) as e:
-        oai(["cat"], "key")
+        oai(["cat"], "key", "large")
     assert str(
         e.value
     ) == "model_name not a valid OpenAI embedding model name. Use one of: " + ", ".join(MODELS)
@@ -111,7 +115,6 @@ def test_model_is_checked_before_key():
 
 # ---------- public surface
 def test_public_functions():
-    import inspect
 
     import nlqk.corpus
     import nlqk.embeddings

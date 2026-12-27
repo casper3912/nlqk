@@ -30,6 +30,6 @@ SIMLEX_999_URL = "https://fh295.github.io/SimLex-999.zip"
 OPEN_AI_EMBEDDING_MODELS = {
     'text-embedding-3-small': 1536,
     'text-embedding-3-large': 3072,
-    'text-embedding-ada-002': 1535
+    'text-embedding-ada-002': 1536
 }
 
