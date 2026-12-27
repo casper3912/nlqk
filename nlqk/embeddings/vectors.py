@@ -50,7 +50,7 @@ def cosine_similarity(vec1: np.ndarray, vec2: np.ndarray, tol: float = 1e-12) ->
     #    vec2 = vec2.astype(complex) # np.ravel(np.asarray(vec2))
     # if vectors are normalized cosine similarity is equivalent to the dot product
     if is_normalized(vec1) and is_normalized(vec2):
-        return np.dot(vec1, vec2)
+        return np.vdot(vec1, vec2)  # vdot conjugates vec1; dot does not
 
     n1, n2 = np.linalg.norm(vec1), np.linalg.norm(vec2)
     if n1 < tol or n2 < tol:
