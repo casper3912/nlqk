@@ -28,7 +28,6 @@ installed they are skipped unless `GITHUB_ACTIONS=true` is set.
 | Q10 | `get_openai_embeddings` | The default model name is not in the list of valid names |
 | Q11 | `get_openai_embeddings`, `get_embeddings` | Unfinished: always return an empty array |
 | Q12 | `defaults` | text-embedding-ada-002 is listed with 1535 dimensions; it has 1536 |
-| Q13 | `download_simlex999` | Any leftover zip, even a corrupt one, is reported as success |
 | Q14 | packaging | Version is 0.0.3 in setup.py and 0.0.2 in pyproject.toml; CuPy is required even without a GPU |
 | Q15 | `nlqk.embeddings` | Vector and state helpers are not re-exported |
 | Q16 | backend choice | An installed but broken CuPy makes `import nlqk` fail |

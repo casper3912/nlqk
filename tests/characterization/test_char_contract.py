@@ -91,7 +91,6 @@ def test_ada_002_dimension():
     assert d.OPEN_AI_EMBEDDING_MODELS["text-embedding-ada-002"] == 1536
 
 
-@doc("Q13", "a leftover zip is reported as success")
 def test_success_means_the_corpus_exists():
     import nlqk
     from nlqk.corpus import download_simlex999

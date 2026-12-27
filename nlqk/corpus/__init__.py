@@ -29,23 +29,25 @@ def download_simlex999() -> bool:
     if not data_folder.exists():
         data_folder.mkdir(parents=True)
     simlex_file = data_folder / nlqk.defaults.SIMLEX_999_ZIP_FILE
-    if simlex_file.exists():
-        if data_folder.exists():
-            return True
-        with zipfile.ZipFile(simlex_file, mode='r') as zip_ref:
-            zip_ref.extractall(data_folder)
-        return True
+    simlex_folder = data_folder / nlqk.defaults.SIMLEX_999_FOLDER
+    if (simlex_folder / 'nouns.txt').exists():
+        return True  # nouns.txt is written last, so an earlier call finished
+    if not zipfile.is_zipfile(simlex_file):  # missing, or left over from a bad download
+        try:
+            response = requests.get(nlqk.defaults.SIMLEX_999_URL, stream=True)
+            response.raise_for_status()  # Raise an exception for bad status codes (4xx or 5xx)
+            with open(simlex_file, mode='wb') as f:
+                for chunk in response.iter_content(chunk_size=8192):
+                    f.write(chunk)
+        except requests.exceptions.RequestException as e:
+            print(f"Error downloading file: {e}")
+            return False
     try:
-        response = requests.get(nlqk.defaults.SIMLEX_999_URL, stream=True)
-        response.raise_for_status()  # Raise an exception for bad status codes (4xx or 5xx)
-        with open(simlex_file, mode='wb') as f:
-            for chunk in response.iter_content(chunk_size=8192):
-                f.write(chunk)
         with zipfile.ZipFile(simlex_file, mode='r') as zip_ref:
             zip_ref.extractall(data_folder)
-        # return True
-    except requests.exceptions.RequestException as e:
-        print(f"Error downloading file: {e}")
+    except zipfile.BadZipFile as e:
+        print(f"Error unpacking file: {e}")
+        simlex_file.unlink()  # so that the next call downloads it again
         return False
     # unpack the nouns
     simlex_main_file = data_folder / nlqk.defaults.SIMLEX_999_FOLDER / nlqk.defaults.SIMLEX_999_FILE
