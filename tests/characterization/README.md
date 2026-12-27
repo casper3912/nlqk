@@ -25,5 +25,5 @@ installed they are skipped unless `GITHUB_ACTIONS=true` is set.
 | Q8 | `hamiltonian_to_state` | Accepts non-Hermitian input and returns a state that is not normalized |
 | Q9 | `normalize` | Values near 1e200 become all zeros; near 1e-200 it reports a zero vector |
 | Q11 | `get_openai_embeddings`, `get_embeddings` | Unfinished: always return an empty array |
-| Q14 | packaging | Version is 0.0.3 in setup.py and 0.0.2 in pyproject.toml; CuPy is required even without a GPU |
+| Q14 | packaging | CuPy is required even without a GPU |
 | Q15 | `nlqk.embeddings` | Vector and state helpers are not re-exported |
