@@ -196,11 +196,10 @@ def test_cos_can_exceed_one():
     assert cos(v, v) == pytest.approx(1 + 1.8e-5, abs=1e-9)
 
 
-@pytest.mark.quirk("Q3")
-def test_cos_matrix_input():
+def test_cos_matrix_input_is_flattened():
     m = np.eye(2)
     assert cos(m, m) == pytest.approx(1)
-    assert_allclose(cos(m / 2**0.5, m / 2**0.5), m / 2)  # a matrix, not a number
+    assert cos(m / 2**0.5, m / 2**0.5) == pytest.approx(1)
 
 
 # ---------- cosine_similarity, complex
@@ -213,25 +212,22 @@ def test_cos_complex_unnormalized_is_hermitian_overlap(d, rng):
     assert cos(3 * a, 3 * a) == pytest.approx(1, abs=1e-12)
 
 
-@pytest.mark.quirk("Q1")
 @pytest.mark.parametrize("d", DIMS)
-def test_cos_complex_normalized_is_missing_the_conjugate(d, rng):
+def test_cos_complex_normalized_is_hermitian_overlap(d, rng):
     a, b = (unit(rng.normal(size=d) + 1j * rng.normal(size=d)) for _ in "ab")
-    assert cos(a, b) == pytest.approx(np.sum(a * b), abs=1e-12)
-    assert abs(cos(a, a) - 1) > 1e-3
-    assert cos(a, b) == pytest.approx(cos(b, a), abs=1e-12)  # symmetric, should be conjugate
+    assert cos(a, b) == pytest.approx(np.vdot(a, b), abs=1e-12)
+    assert cos(a, a) == pytest.approx(1, abs=1e-12)
+    assert cos(b, a) == pytest.approx(np.conj(cos(a, b)), abs=1e-12)
 
 
-@pytest.mark.quirk("Q1")
-def test_cos_i_times_unit_vector_with_itself_is_minus_one():
+def test_cos_imaginary_unit_vector_with_itself_is_one():
     v = np.array([1j, 0])
-    assert cos(v, v) == -1 and cos(2 * v, 2 * v) == 1
+    assert cos(v, v) == 1 and cos(2 * v, 2 * v) == 1
 
 
-@pytest.mark.quirk("Q1")
-def test_cos_orthogonal_states_look_identical():
+def test_cos_orthogonal_states_score_zero():
     a, b = np.array([1, 1j]) / 2**0.5, np.array([1, -1j]) / 2**0.5
-    assert cos(a, b) == pytest.approx(1)
+    assert cos(a, b) == pytest.approx(0)
     assert cos(2 * a, 2 * b) == pytest.approx(0)
 
 
@@ -358,8 +354,7 @@ def test_real_embedding_pipeline(i, glove):
     assert is_normalized(ca) and np.vdot(ca, cb).real == pytest.approx(ref, abs=1e-12)
 
 
-@pytest.mark.quirk("Q1")
 def test_real_embedding_self_similarity_after_pairing(glove):
     _, M = glove
     self_sim = np.array([cos(normalize(pair(v)), normalize(pair(v))) for v in M])
-    assert np.abs(self_sim).max() < 0.6  # every value should be 1
+    assert_allclose(self_sim, 1, atol=1e-12)

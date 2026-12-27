@@ -31,13 +31,11 @@ def doc(q, why, raises=AssertionError):
     )
 
 
-@doc("Q1", "np.dot used instead of np.vdot")
 def test_normalized_complex_vector_has_similarity_one_with_itself():
     v = np.array([0.6, 0.8j])
     assert cos(v, v) == pytest.approx(1)
 
 
-@doc("Q1", "np.dot used instead of np.vdot")
 def test_result_does_not_depend_on_prior_normalization():
     a, b = np.array([0.6, 0.8j]), np.array([0.8j, 0.6])
     assert cos(a, b) == pytest.approx(cos(2 * a, 2 * b))
