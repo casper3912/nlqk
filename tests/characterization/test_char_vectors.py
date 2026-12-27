@@ -254,7 +254,6 @@ def test_pad_vector_too_small_target(n, t):
         pad_vector(np.ones(n), t)
 
 
-@pytest.mark.quirk("Q4")
 @pytest.mark.parametrize("dt", [np.int64, np.float32, np.float64, np.complex64, np.complex128])
 def test_pad_vector_keeps_dtype(dt):
     assert pad_vector(np.ones(2, dt), 4).dtype == dt
@@ -309,7 +308,6 @@ def test_pair_golden(v):
     assert r.dtype == np.complex128
 
 
-@pytest.mark.quirk("Q5")
 def test_pair_odd_length_is_padded_not_rejected():
     assert_array_equal(pair(np.array([1.0, 2, 3])), [1 + 2j, 3])
 

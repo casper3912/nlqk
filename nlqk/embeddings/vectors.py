@@ -39,7 +39,9 @@ def cosine_similarity(vec1: np.ndarray, vec2: np.ndarray, tol: float = 1e-12) ->
         tol (float): Threshold below which vector norm is treated as zero. Defaults to 1e-12.
 
     Returns:
-        float: Cosine similarity value. For real inputs: value in [-1, 1].
+        The overlap <vec1|vec2> of the two vectors after normalization.
+        For real inputs: value in [-1, 1]. For complex inputs: a complex number of size at most 1;
+        take abs() for a similarity that ignores global phase.
 
     Raises:
         ZeroDivisionError: If either vector has zero length (norm below tolerance).
@@ -104,7 +106,7 @@ def pad_vector(vector: np.ndarray, target_size: int) -> np.ndarray:
         target_size (int): The desired size of the output vector.
 
     Returns:
-        np.ndarray: Padded vector of length target_size with complex dtype.
+        np.ndarray: Padded vector of length target_size, with the dtype of the input.
 
     Raises:
         ValueError: If the input vector is larger than the target size.
@@ -117,13 +119,13 @@ def pair_real_to_complex(vector: np.ndarray) -> np.ndarray:
     Converts a real-valued vector into a complex-valued vector by pairing adjacent elements.
 
     Args:
-        vector np.ndarray: Real-valued input vector, if not even length it will be padded to even length.
+        vector np.ndarray: Real-valued input vector. An odd-length vector is padded with one zero.
 
     Returns:
         np.ndarray: Complex-valued vector where each complex number is formed from consecutive pairs.
 
     Raises:
-        ValueError: If the vector length is odd and cannot be paired into complex numbers.
+        ValueError: If the vector is empty.
     """
     if len(vector) > 0:
         if len(vector) % 2 != 0:
