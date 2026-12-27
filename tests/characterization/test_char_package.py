@@ -142,22 +142,16 @@ def test_vector_helpers_not_reexported():
     assert not hasattr(emb, "cosine_similarity") and not hasattr(emb, "normalize")
 
 
-@pytest.mark.quirk("Q14")
-def test_versions_disagree():
+def test_version_is_written_in_one_place():
     from nlqk._version import __version__ as v
 
-    assert v == "0.0.3" and not hasattr(nlqk, "__version__")
+    assert v == "0.0.3"
     if not (ROOT / "pyproject.toml").exists():
         pytest.skip("packaging files not present")
-    assert (
-        re.search(
-            r'^version = "(.*)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.M
-        )[1]
-        == "0.0.2"
-    )
-    assert (
-        re.search(r"version='(.*?)'", (ROOT / "setup.py").read_text(encoding="utf-8"))[1] == "0.0.3"
-    )
+    toml = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert 'version = {attr = "nlqk._version.__version__"}' in toml
+    assert not re.search(r'^version = "', toml, re.M)
+    assert "version=" not in (ROOT / "setup.py").read_text(encoding="utf-8")
 
 
 @pytest.mark.quirk("Q14")

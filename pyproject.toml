@@ -1,6 +1,6 @@
 [project]
 name = "nlqk"
-version = "0.0.2"
+dynamic = ["version"]  # read from nlqk/_version.py, see below
 authors = [
   { name="Damir Cavar", email="dcavar@acm.org"},
   { name="Koushik Reddy Parukola", email="koparu@iu.edu"},
@@ -21,6 +21,8 @@ dependencies = [
 	  "requests>=2.25.0",
 	  "cupy-cuda12x>=13.4.1",
 ]
+[tool.setuptools.dynamic]
+version = {attr = "nlqk._version.__version__"}
 [project.urls]
 Homepage = "https://nlqk.ai/"
 Issues = "https://github.com/dcavar/nlqk/issues"
