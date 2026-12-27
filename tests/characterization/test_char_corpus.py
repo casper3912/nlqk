@@ -28,17 +28,17 @@ def make_zip(rows=ROWS, name="SimLex-999/SimLex-999.txt", text=None):
 
 
 class Resp:
-    def __init__(s, body=b"", status=200):
-        s.body, s.status, s.chunks = body, status, []
+    def __init__(self, body=b"", status=200):
+        self.body, self.status, self.chunks = body, status, []
 
-    def raise_for_status(s):
-        if s.status >= 400:
-            raise requests.exceptions.HTTPError(str(s.status))
+    def raise_for_status(self):
+        if self.status >= 400:
+            raise requests.exceptions.HTTPError(str(self.status))
 
-    def iter_content(s, chunk_size):
-        s.chunks.append(chunk_size)
-        for i in range(0, len(s.body), chunk_size):
-            yield s.body[i : i + chunk_size]
+    def iter_content(self, chunk_size):
+        self.chunks.append(chunk_size)
+        for i in range(0, len(self.body), chunk_size):
+            yield self.body[i : i + chunk_size]
 
 
 @pytest.fixture

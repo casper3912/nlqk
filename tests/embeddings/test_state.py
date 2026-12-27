@@ -62,29 +62,29 @@ class TestHamiltonianToState(unittest.TestCase):
         self.assertGreater(abs(result[0]), 0.3)
         self.assertGreater(abs(result[1]), 0.3)
 
-    #def test_hamiltonian_to_state_plus_state(self):
-    #    """Test creating the |+⟩ state using correct Hamiltonian"""
-    #    # H = π/2 * (σ_x + σ_z)/√2 creates Hadamard-like transformation
-    #    sigma_x = np.array([[0, 1], [1, 0]], dtype=complex)
-    #    sigma_z = np.array([[1, 0], [0, -1]], dtype=complex)
-    #    H = (np.pi / (2 * np.sqrt(2))) * (sigma_x + sigma_z)
-    #    
-    #    result = hamiltonian_to_state(H)
-    ##    
-    #    # Check normalization
-    #    self.assertAlmostEqual(np.linalg.norm(result), 1.0, places=7)
-    #    
-    #    # Should create some superposition
-    #    self.assertGreater(abs(result[0]), 0.1)
-    #    self.assertGreater(abs(result[1]), 0.1)
+    def test_hamiltonian_to_state_plus_state(self):
+        """Test creating the |+⟩ state using correct Hamiltonian"""
+        # H = π/2 * (σ_x + σ_z)/√2 creates Hadamard-like transformation
+        sigma_x = np.array([[0, 1], [1, 0]], dtype=complex)
+        sigma_z = np.array([[1, 0], [0, -1]], dtype=complex)
+        H = (np.pi / (2 * np.sqrt(2))) * (sigma_x + sigma_z)
 
-    #def test_hamiltonian_to_state_pauli_z(self):
-    #    """Test Hamiltonian corresponding to Pauli-Z rotation"""
-    #    # H = π * σ_z should give -|0⟩ = [-1, 0]
-    #    H = np.pi * np.array([[1, 0], [0, -1]], dtype=complex)
-    #    result = hamiltonian_to_state(H)
-    #    expected = np.array([-1.0, 0.0], dtype=complex)
-    #    np.testing.assert_array_almost_equal(result, expected, decimal=6)
+        result = hamiltonian_to_state(H)
+    #
+        # Check normalization
+        self.assertAlmostEqual(np.linalg.norm(result), 1.0, places=7)
+
+        # Should create some superposition
+        self.assertGreater(abs(result[0]), 0.1)
+        self.assertGreater(abs(result[1]), 0.1)
+
+    def test_hamiltonian_to_state_pauli_z(self):
+        """Test Hamiltonian corresponding to Pauli-Z rotation"""
+        # H = π * σ_z should give -|0⟩ = [-1, 0]
+        H = np.pi * np.array([[1, 0], [0, -1]], dtype=complex)
+        result = hamiltonian_to_state(H)
+        expected = np.array([-1.0, 0.0], dtype=complex)
+        np.testing.assert_array_almost_equal(result, expected, decimal=6)
 
     def test_hamiltonian_to_state_two_qubit_zero(self):
         """Test two-qubit zero Hamiltonian gives |00⟩ state"""
@@ -93,60 +93,60 @@ class TestHamiltonianToState(unittest.TestCase):
         expected = np.array([1.0, 0.0, 0.0, 0.0], dtype=complex)
         np.testing.assert_array_almost_equal(result, expected, decimal=7)
 
-    #def test_hamiltonian_to_state_two_qubit_hadamard_like(self):
-    #    """Test two-qubit Hamiltonian that creates superposition"""
-    #    # Simple 2-qubit Hamiltonian that creates equal superposition
-    #    H = (np.pi / 4) * np.array([
-    #        [0, 1, 1, 0],
-    #        [1, 0, 0, 1],
-    #        [1, 0, 0, 1],
-    #        [0, 1, 1, 0]
-    #    ], dtype=complex)
-    #    result = hamiltonian_to_state(H)
-    #    
-    #    # Check that the result is normalized
-    #    self.assertAlmostEqual(np.linalg.norm(result), 1.0, places=7)
-    #    
-    #    # Check that it's not just |00⟩
-    #    self.assertGreater(abs(result[1]), 0.1)
+    def test_hamiltonian_to_state_two_qubit_hadamard_like(self):
+        """Test two-qubit Hamiltonian that creates superposition"""
+        # Simple 2-qubit Hamiltonian that creates equal superposition
+        H = (np.pi / 4) * np.array([
+            [0, 1, 1, 0],
+            [1, 0, 0, 1],
+            [1, 0, 0, 1],
+            [0, 1, 1, 0]
+        ], dtype=complex)
+        result = hamiltonian_to_state(H)
 
-    #def test_hamiltonian_to_state_hermitian_property(self):
-    #    """Test that function works with Hermitian Hamiltonians"""
-    #    # Create a random Hermitian matrix
-    #    np.random.seed(42)
-    #    A = np.random.randn(2, 2) + 1j * np.random.randn(2, 2)
-    #    H = (A + A.conj().T) / 2  # Make it Hermitian
-    #    
-    #    result = hamiltonian_to_state(H)
-    #    
-    #    # Check normalization
-    #    self.assertAlmostEqual(np.linalg.norm(result), 1.0, places=7)
-    #    
-    #    # Check that result is a valid 2-element state vector
-    #    self.assertEqual(len(result), 2)
+        # Check that the result is normalized
+        self.assertAlmostEqual(np.linalg.norm(result), 1.0, places=7)
 
-    #def test_hamiltonian_to_state_three_qubit(self):
-    #    """Test three-qubit zero Hamiltonian gives |000⟩ state"""
-    #    H = np.zeros((8, 8), dtype=complex)
-    #    result = hamiltonian_to_state(H)
-    #    expected = np.zeros(8, dtype=complex)
-    #    expected[0] = 1.0
-    #    np.testing.assert_array_almost_equal(result, expected, decimal=7)
+        # Check that it's not just |00⟩
+        self.assertGreater(abs(result[1]), 0.1)
 
-    #def test_hamiltonian_to_state_normalization(self):
-    #    """Test that output state is always normalized"""
-    #    test_cases = [
-    #        np.zeros((2, 2)),  # 1-qubit
-    #        np.zeros((4, 4)),  # 2-qubit
-    #        np.eye(2) * 0.5,   # Small non-zero Hamiltonian
-    #        np.array([[1, 2], [2, 1]]) * 0.1  # Another small Hamiltonian
-    #    ]
-    #    
-    #    for H in test_cases:
-    #        with self.subTest(H_shape=H.shape):
-    #            result = hamiltonian_to_state(H)
-    #            norm = np.linalg.norm(result)
-    #            self.assertAlmostEqual(norm, 1.0, places=7)
+    def test_hamiltonian_to_state_hermitian_property(self):
+        """Test that function works with Hermitian Hamiltonians"""
+        # Create a random Hermitian matrix
+        np.random.seed(42)
+        A = np.random.randn(2, 2) + 1j * np.random.randn(2, 2)
+        H = (A + A.conj().T) / 2  # Make it Hermitian
+
+        result = hamiltonian_to_state(H)
+
+        # Check normalization
+        self.assertAlmostEqual(np.linalg.norm(result), 1.0, places=7)
+
+        # Check that result is a valid 2-element state vector
+        self.assertEqual(len(result), 2)
+
+    def test_hamiltonian_to_state_three_qubit(self):
+        """Test three-qubit zero Hamiltonian gives |000⟩ state"""
+        H = np.zeros((8, 8), dtype=complex)
+        result = hamiltonian_to_state(H)
+        expected = np.zeros(8, dtype=complex)
+        expected[0] = 1.0
+        np.testing.assert_array_almost_equal(result, expected, decimal=7)
+
+    def test_hamiltonian_to_state_normalization(self):
+        """Test that output state is always normalized"""
+        test_cases = [
+            np.zeros((2, 2)),  # 1-qubit
+            np.zeros((4, 4)),  # 2-qubit
+            np.eye(2) * 0.5,   # Small non-zero Hamiltonian
+            np.array([[1, 2], [2, 1]]) * 0.1  # Another small Hamiltonian
+        ]
+
+        for H in test_cases:
+            with self.subTest(H_shape=H.shape):
+                result = hamiltonian_to_state(H)
+                norm = np.linalg.norm(result)
+                self.assertAlmostEqual(norm, 1.0, places=7)
 
     def test_hamiltonian_to_state_unitary_evolution(self):
         """Test that the function implements unitary evolution correctly"""
@@ -161,61 +161,60 @@ class TestHamiltonianToState(unittest.TestCase):
         
         np.testing.assert_array_almost_equal(result, expected, decimal=7)
 
-    #def test_hamiltonian_to_state_complex_hamiltonian(self):
-    #    """Test with complex Hamiltonian entries"""
-    #    H = np.array([
-    #        [0, 1-1j],
-    #        [1+1j, 0]
-    #    ], dtype=complex)
-    #    
-    #    result = hamiltonian_to_state(H)
-    #    
-    #    # Check normalization
-    #    self.assertAlmostEqual(np.linalg.norm(result), 1.0, places=7)
-    #    
-    #    # Check that result has complex entries
-    #    self.assertTrue(np.iscomplexobj(result))
+    def test_hamiltonian_to_state_complex_hamiltonian(self):
+        """Test with complex Hamiltonian entries"""
+        H = np.array([
+            [0, 1-1j],
+            [1+1j, 0]
+        ], dtype=complex)
 
-    #def test_hamiltonian_to_state_large_hamiltonian(self):
-    #    """Test with larger Hamiltonian matrix"""
-    #    # 4-qubit system (16x16 matrix)
-    #    H = np.zeros((16, 16), dtype=complex)
-    #    # Add some small random Hermitian perturbation
-    #    np.random.seed(123)
-    #    A = np.random.randn(16, 16) + 1j * np.random.randn(16, 16)
-    #    H = (A + A.conj().T) / 2 * 0.01  # Small Hermitian matrix
-    #    
-    #    result = hamiltonian_to_state(H)
-    #    
-    #    # Check properties
-    #    self.assertEqual(len(result), 16)
-    #    self.assertAlmostEqual(np.linalg.norm(result), 1.0, places=6)
-    #    self.assertAlmostEqual(abs(result[0]), 1.0, places=2)  # Should be close to |0000⟩
+        result = hamiltonian_to_state(H)
 
-    #def test_hamiltonian_to_state_power_of_two_dimensions(self):
-    #    """Test that function works only with power-of-2 dimensions"""
-    #    # Valid dimensions (powers of 2)
-    #    valid_dims = [2, 4, 8, 16]
-    #    for dim in valid_dims:
-    #        with self.subTest(dim=dim):
-    #            H = np.zeros((dim, dim), dtype=complex)
-    #            result = hamiltonian_to_state(H)
-    #            self.assertEqual(len(result), dim)
-    #            self.assertAlmostEqual(np.linalg.norm(result), 1.0, places=7)
+        # Check normalization
+        self.assertAlmostEqual(np.linalg.norm(result), 1.0, places=7)
 
-    #def test_hamiltonian_to_state_small_rotation(self):
-    #    """Test small rotation Hamiltonians"""
-    #    # Small rotation around X axis
-    #    theta = 0.1
-    #    H = theta * np.array([[0, 1], [1, 0]], dtype=complex)
-    #    result = hamiltonian_to_state(H)
-    #    
-    #    # For small θ, |ψ⟩ ≈ |0⟩ + iθ|1⟩
-    #    expected_approx = np.array([1.0, 1j * theta], dtype=complex)
-    #    expected_approx = expected_approx / np.linalg.norm(expected_approx)
-    #    
-    #    # Should be close for small theta
-    #    self.assertAlmostEqual(abs(result[0]), abs(expected_approx[0]), places=2)
+        # Check that result has complex entries
+        self.assertTrue(np.iscomplexobj(result))
+
+    def test_hamiltonian_to_state_large_hamiltonian(self):
+        """Test with larger Hamiltonian matrix"""
+        # 4-qubit system (16x16 matrix)
+        # Add some small random Hermitian perturbation
+        np.random.seed(123)
+        A = np.random.randn(16, 16) + 1j * np.random.randn(16, 16)
+        H = (A + A.conj().T) / 2 * 0.01  # Small Hermitian matrix
+
+        result = hamiltonian_to_state(H)
+
+        # Check properties
+        self.assertEqual(len(result), 16)
+        self.assertAlmostEqual(np.linalg.norm(result), 1.0, places=6)
+        self.assertAlmostEqual(abs(result[0]), 1.0, places=2)  # Should be close to |0000⟩
+
+    def test_hamiltonian_to_state_power_of_two_dimensions(self):
+        """Test that function works only with power-of-2 dimensions"""
+        # Valid dimensions (powers of 2)
+        valid_dims = [2, 4, 8, 16]
+        for dim in valid_dims:
+            with self.subTest(dim=dim):
+                H = np.zeros((dim, dim), dtype=complex)
+                result = hamiltonian_to_state(H)
+                self.assertEqual(len(result), dim)
+                self.assertAlmostEqual(np.linalg.norm(result), 1.0, places=7)
+
+    def test_hamiltonian_to_state_small_rotation(self):
+        """Test small rotation Hamiltonians"""
+        # Small rotation around X axis
+        theta = 0.1
+        H = theta * np.array([[0, 1], [1, 0]], dtype=complex)
+        result = hamiltonian_to_state(H)
+
+        # For small θ, |ψ⟩ ≈ |0⟩ + iθ|1⟩
+        expected_approx = np.array([1.0, 1j * theta], dtype=complex)
+        expected_approx = expected_approx / np.linalg.norm(expected_approx)
+
+        # Should be close for small theta
+        self.assertAlmostEqual(abs(result[0]), abs(expected_approx[0]), places=2)
 
     def test_hamiltonian_to_state_return_type(self):
         """Test that function returns correct type"""
@@ -227,18 +226,18 @@ class TestHamiltonianToState(unittest.TestCase):
         self.assertTrue(np.iscomplexobj(result))
         self.assertEqual(result.dtype, complex)
 
-    #def test_hamiltonian_to_state_zero_state_property(self):
-    #    """Test that |0⟩ is always the first basis state"""
-    #    for n_qubits in [1, 2, 3]:
-    #        dim = 2 ** n_qubits
-    #        H = np.zeros((dim, dim), dtype=complex)
-    #        result = hamiltonian_to_state(H)
-    #        
-    #        # |0⟩ state should have amplitude 1 in first component, 0 elsewhere
-    #        expected = np.zeros(dim, dtype=complex)
-    #        expected[0] = 1.0
-    #        
-    #        np.testing.assert_array_almost_equal(result, expected, decimal=7)
+    def test_hamiltonian_to_state_zero_state_property(self):
+        """Test that |0⟩ is always the first basis state"""
+        for n_qubits in [1, 2, 3]:
+            dim = 2 ** n_qubits
+            H = np.zeros((dim, dim), dtype=complex)
+            result = hamiltonian_to_state(H)
+
+            # |0⟩ state should have amplitude 1 in first component, 0 elsewhere
+            expected = np.zeros(dim, dtype=complex)
+            expected[0] = 1.0
+
+            np.testing.assert_array_almost_equal(result, expected, decimal=7)
 
     def test_hamiltonian_to_state_inverse_relationship(self):
         """Test relationship with check_states_equal function"""
@@ -338,22 +337,22 @@ class TestStatesEqual(unittest.TestCase):
         result = check_states_equal(psi1, psi2)
         self.assertTrue(result)
 
-    #def test_check_states_equal_entangled_states(self):
-    #    """Test equality of entangled states"""
-    #    # Bell state |Φ+⟩ = (|00⟩ + |11⟩)/√2
-    #    psi1 = np.array([1/np.sqrt(2), 0, 0, 1/np.sqrt(2)], dtype=complex)
-    #    psi2 = np.array([1/np.sqrt(2), 0, 0, 1/np.sqrt(2)], dtype=complex)
-    #
-    #     result = check_states_equal(psi1, psi2)
-    #    self.assertTrue(result)
+    def test_check_states_equal_entangled_states(self):
+        """Test equality of entangled states"""
+        # Bell state |Φ+⟩ = (|00⟩ + |11⟩)/√2
+        psi1 = np.array([1/np.sqrt(2), 0, 0, 1/np.sqrt(2)], dtype=complex)
+        psi2 = np.array([1/np.sqrt(2), 0, 0, 1/np.sqrt(2)], dtype=complex)
 
-    #def test_check_states_equal_different_entangled_states(self):
-    #    """Test different entangled states"""
-    #    # |Φ+⟩ = (|00⟩ + |11⟩)/√2 vs |Φ-⟩ = (|00⟩ - |11⟩)/√2
-    #    psi1 = np.array([1/np.sqrt(2), 0, 0, 1/np.sqrt(2)], dtype=complex)
-    #    psi2 = np.array([1/np.sqrt(2), 0, 0, -1/np.sqrt(2)], dtype=complex)
-    #    result = check_states_equal(psi1, psi2)
-    #    self.assertFalse(result)
+        result = check_states_equal(psi1, psi2)
+        self.assertTrue(result)
+
+    def test_check_states_equal_different_entangled_states(self):
+        """Test different entangled states"""
+        # |Φ+⟩ = (|00⟩ + |11⟩)/√2 vs |Φ-⟩ = (|00⟩ - |11⟩)/√2
+        psi1 = np.array([1/np.sqrt(2), 0, 0, 1/np.sqrt(2)], dtype=complex)
+        psi2 = np.array([1/np.sqrt(2), 0, 0, -1/np.sqrt(2)], dtype=complex)
+        result = check_states_equal(psi1, psi2)
+        self.assertFalse(result)
 
     def test_check_states_equal_custom_tolerance(self):
         """Test with custom tolerance"""
@@ -446,12 +445,12 @@ class TestStatesEqual(unittest.TestCase):
         result = check_states_equal(psi1, psi2)
         self.assertTrue(result)
 
-    #def test_check_states_equal_return_type(self):
-    #    """Test that function returns boolean"""
-    #    psi1 = np.array([1, 0], dtype=complex)
-    #    psi2 = np.array([0, 1], dtype=complex)
-    #    result = check_states_equal(psi1, psi2)
-    #    self.assertIsInstance(result, (bool, np.bool_))
+    def test_check_states_equal_return_type(self):
+        """Test that function returns boolean"""
+        psi1 = np.array([1, 0], dtype=complex)
+        psi2 = np.array([0, 1], dtype=complex)
+        result = check_states_equal(psi1, psi2)
+        self.assertIsInstance(result, (bool, np.bool_))
 
     def test_check_states_equal_three_qubit_states(self):
         """Test with three-qubit states"""
