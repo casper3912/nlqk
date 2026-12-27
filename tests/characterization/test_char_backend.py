@@ -12,7 +12,7 @@ import nlqk
 
 ROOT = Path(nlqk.__file__).resolve().parents[1]
 FAKE = "from numpy import *\nimport numpy as _n\nlinalg=_n.linalg\nFAKE=True\n"
-MODS = ["nlqk", "nlqk.embeddings", "nlqk.embeddings.vectors", "nlqk.embeddings.states"]
+MODS = ["nlqk.embeddings", "nlqk.embeddings.vectors", "nlqk.embeddings.states"]
 
 
 def run(tmp, files, ci=None, mod=None):
@@ -25,9 +25,9 @@ def run(tmp, files, ci=None, mod=None):
     if ci:
         env["GITHUB_ACTIONS"] = ci
     code = (
-        "import importlib,json\nfor m in %r:\n m=importlib.import_module(m)\n"
+        "import importlib,json,nlqk._backend as b\nfor m in %r:\n m=importlib.import_module(m)\n"
         % ([mod] if mod else MODS)
-        + " print(json.dumps([m.__name__, m.np.__name__, getattr(m,'_USE_GPU',None)]))"
+        + " print(json.dumps([m.__name__, m.np.__name__, b._USE_GPU, b.expm.__module__]))"
     )
     r = subprocess.run(
         [sys.executable, "-c", code], env=env, capture_output=True, text=True, cwd=tmp
@@ -40,40 +40,45 @@ FULL = {
     "cupy.py": FAKE,
     "cupyx/__init__.py": "",
     "cupyx/scipy/__init__.py": "",
-    "cupyx/scipy/linalg.py": "from scipy.linalg import expm",
+    "cupyx/scipy/linalg.py": "def expm(a): pass",
 }
+
+
+def is_backend(rows, name):
+    gpu = name == "cupy"
+    return [r[:3] for r in rows] == [[m, name, gpu] for m in MODS] and all(
+        r[3].startswith("cupyx" if gpu else "scipy") for r in rows
+    )
 
 
 def test_no_cupy_uses_numpy(tmp_path):
     rc, o, e = run(tmp_path, NOCUPY)
     assert rc == 0, e
-    assert o == [[m, "numpy", False] for m in MODS]
+    assert is_backend(o, "numpy")
 
 
 def test_cupy_preferred(tmp_path):
     rc, o, e = run(tmp_path, FULL)
     assert rc == 0, e
-    assert o == [[m, "cupy", True] for m in MODS]
+    assert is_backend(o, "cupy")
 
 
-@pytest.mark.quirk("Q16")
-def test_ci_flag_forces_numpy_and_leaves_flag_undefined(tmp_path):
+def test_ci_flag_forces_numpy(tmp_path):
     rc, o, e = run(tmp_path, FULL, ci="true")
     assert rc == 0, e
-    assert o == [[m, "numpy", None] for m in MODS]
+    assert is_backend(o, "numpy")
 
 
-@pytest.mark.quirk("Q16")
-def test_cupy_without_cupyx_mixes_backends(tmp_path):
+def test_cupy_without_cupyx_uses_numpy_everywhere(tmp_path):
     rc, o, e = run(tmp_path, {"cupy.py": FAKE, "cupyx.py": "raise ModuleNotFoundError('cupyx')"})
     assert rc == 0, e
-    assert {m: b for m, b, _ in o} == dict(zip(MODS, ["cupy", "cupy", "cupy", "numpy"]))
+    assert is_backend(o, "numpy")
 
 
 def test_broken_cupy_falls_back_to_numpy(tmp_path):
     rc, o, e = run(tmp_path, {"cupy.py": "raise ImportError('CUDA runtime not found')"})
     assert rc == 0, e
-    assert o == [[m, "numpy", False] for m in MODS]
+    assert is_backend(o, "numpy")
 
 
 @pytest.mark.parametrize("mod", MODS)
@@ -86,4 +91,4 @@ def test_other_cupy_errors_are_not_hidden(tmp_path, mod):
 def test_only_lowercase_true_forces_numpy(tmp_path, value):
     rc, o, e = run(tmp_path, FULL, ci=value)
     assert rc == 0, e
-    assert o == [[m, "cupy", True] for m in MODS]
+    assert is_backend(o, "cupy")
