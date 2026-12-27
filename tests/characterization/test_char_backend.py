@@ -70,11 +70,16 @@ def test_cupy_without_cupyx_mixes_backends(tmp_path):
     assert {m: b for m, b, _ in o} == dict(zip(MODS, ["cupy", "cupy", "cupy", "numpy"]))
 
 
-@pytest.mark.quirk("Q16")
+def test_broken_cupy_falls_back_to_numpy(tmp_path):
+    rc, o, e = run(tmp_path, {"cupy.py": "raise ImportError('CUDA runtime not found')"})
+    assert rc == 0, e
+    assert o == [[m, "numpy", False] for m in MODS]
+
+
 @pytest.mark.parametrize("mod", MODS)
-def test_broken_cupy_breaks_import(tmp_path, mod):
-    rc, _, e = run(tmp_path, {"cupy.py": "raise ImportError('CUDA runtime not found')"}, mod=mod)
-    assert rc != 0 and "ImportError: CUDA runtime not found" in e
+def test_other_cupy_errors_are_not_hidden(tmp_path, mod):
+    rc, _, e = run(tmp_path, {"cupy.py": "raise RuntimeError('driver crashed')"}, mod=mod)
+    assert rc != 0 and "RuntimeError: driver crashed" in e
 
 
 @pytest.mark.parametrize("value", ["false", "True", "1", "zzz"])

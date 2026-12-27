@@ -20,7 +20,7 @@ else:
         import cupy as np  # Try to import cupy and alias it as np
         from cupyx.scipy.linalg import expm
         _USE_GPU = True
-    except ModuleNotFoundError:
+    except ImportError:  # not installed, or installed without a working CUDA
         import numpy as np  # If cupy not found, import numpy and alias it as np
         from scipy.linalg import expm
         _USE_GPU = False
