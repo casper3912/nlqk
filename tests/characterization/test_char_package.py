@@ -25,6 +25,7 @@ ROOT = Path(nlqk.__file__).resolve().parents[1]
         ("SIMLEX_999_FOLDER", "SimLex-999"),
         ("SIMLEX_999_FILE", "SimLex-999.txt"),
         ("SIMLEX_999_URL", "https://fh295.github.io/SimLex-999.zip"),
+        ("DOWNLOAD_TIMEOUT", 30),
     ],
 )
 def test_defaults(name, val):

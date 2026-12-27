@@ -34,7 +34,7 @@ def download_simlex999() -> bool:
         return True  # nouns.txt is written last, so an earlier call finished
     if not zipfile.is_zipfile(simlex_file):  # missing, or left over from a bad download
         try:
-            response = requests.get(nlqk.defaults.SIMLEX_999_URL, stream=True)
+            response = requests.get(nlqk.defaults.SIMLEX_999_URL, stream=True, timeout=nlqk.defaults.DOWNLOAD_TIMEOUT)
             response.raise_for_status()  # Raise an exception for bad status codes (4xx or 5xx)
             with open(simlex_file, mode='wb') as f:
                 for chunk in response.iter_content(chunk_size=8192):

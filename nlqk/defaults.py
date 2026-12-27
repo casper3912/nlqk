@@ -24,6 +24,7 @@ SIMLEX_999_ZIP_FILE = "SimLex-999.zip"
 SIMLEX_999_FOLDER = "SimLex-999"
 SIMLEX_999_FILE = "SimLex-999.txt"
 SIMLEX_999_URL = "https://fh295.github.io/SimLex-999.zip"
+DOWNLOAD_TIMEOUT = 30  # seconds to wait for a connection, and for each piece of data
 
 
 # OpenAI 3rd generation embedding models (name : # dimensions)
