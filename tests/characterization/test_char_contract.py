@@ -72,7 +72,6 @@ def test_empty_hamiltonian_raises_value_error():
         h2s(np.zeros((0, 0)))
 
 
-@doc("Q10", "default 'large' is not in the model table", ValueError)
 def test_openai_default_model_works():
     from nlqk.embeddings import get_openai_embeddings
 
@@ -86,7 +85,6 @@ def test_openai_returns_one_row_per_word():
     assert len(get_openai_embeddings(["cat", "dog"], "key", "text-embedding-3-small")) == 2
 
 
-@doc("Q12", "table says 1535")
 def test_ada_002_dimension():
     assert d.OPEN_AI_EMBEDDING_MODELS["text-embedding-ada-002"] == 1536
 

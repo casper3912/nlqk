@@ -39,7 +39,7 @@ from nlqk.defaults import OPEN_AI_EMBEDDING_MODELS
 #)
 
 
-def get_openai_embeddings(wordlist: List[str], api_key = '', model_name: str = 'large') -> np.ndarray:
+def get_openai_embeddings(wordlist: List[str], api_key = '', model_name: str = 'text-embedding-3-large') -> np.ndarray:
     """Get the GPT embeddings for a wordlist.
 
     Args:

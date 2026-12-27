@@ -25,9 +25,7 @@ installed they are skipped unless `GITHUB_ACTIONS=true` is set.
 | Q7 | `hamiltonian_to_state` | A matrix with 0 rows raises OverflowError; the docs say ValueError |
 | Q8 | `hamiltonian_to_state` | Accepts non-Hermitian input and returns a state that is not normalized |
 | Q9 | `normalize` | Values near 1e200 become all zeros; near 1e-200 it reports a zero vector |
-| Q10 | `get_openai_embeddings` | The default model name is not in the list of valid names |
 | Q11 | `get_openai_embeddings`, `get_embeddings` | Unfinished: always return an empty array |
-| Q12 | `defaults` | text-embedding-ada-002 is listed with 1535 dimensions; it has 1536 |
 | Q14 | packaging | Version is 0.0.3 in setup.py and 0.0.2 in pyproject.toml; CuPy is required even without a GPU |
 | Q15 | `nlqk.embeddings` | Vector and state helpers are not re-exported |
 | Q16 | backend choice | An installed but broken CuPy makes `import nlqk` fail |
