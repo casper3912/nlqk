@@ -27,4 +27,3 @@ installed they are skipped unless `GITHUB_ACTIONS=true` is set.
 | Q11 | `get_openai_embeddings`, `get_embeddings` | Unfinished: always return an empty array |
 | Q14 | packaging | Version is 0.0.3 in setup.py and 0.0.2 in pyproject.toml; CuPy is required even without a GPU |
 | Q15 | `nlqk.embeddings` | Vector and state helpers are not re-exported |
-| Q16 | backend choice | CuPy without cupyx mixes backends between modules; `_USE_GPU` is undefined when GITHUB_ACTIONS=true |
