@@ -9,6 +9,7 @@ import requests
 import nlqk
 from nlqk.corpus import download_simlex999 as dl
 
+REAL_GET, REAL_REQUEST = requests.get, requests.Session.request  # before conftest blocks them
 HEAD = "word1\tword2\tPOS\tSimLex999"
 ROWS = [
     "old\tnew\tA\t1.58",
@@ -65,7 +66,7 @@ def root():
 def test_success(serve, root):
     calls = serve(Resp(make_zip()))
     assert dl() is True
-    assert calls == [("https://fh295.github.io/SimLex-999.zip", {"stream": True})]
+    assert calls == [("https://fh295.github.io/SimLex-999.zip", {"stream": True, "timeout": 30})]
     d = root / "SimLex-999"
     assert zipfile.is_zipfile(root / "SimLex-999.zip")
     assert (d / "nouns.txt").read_text(encoding="utf-8").splitlines() == [
@@ -191,3 +192,20 @@ def test_existing_zip_is_extracted_without_downloading(root):
     root.mkdir(parents=True)
     (root / "SimLex-999.zip").write_bytes(make_zip())
     assert dl() is True and (root / "SimLex-999" / "nouns.txt").exists()
+
+
+def test_silent_server_does_not_hang(monkeypatch, root, capsys):
+    """A real local socket that accepts the connection and then never answers."""
+    import socket
+
+    with socket.create_server(("127.0.0.1", 0)) as s:
+        monkeypatch.setattr(
+            nlqk.defaults, "SIMLEX_999_URL", f"http://127.0.0.1:{s.getsockname()[1]}/x.zip"
+        )
+        monkeypatch.setattr(nlqk.defaults, "DOWNLOAD_TIMEOUT", 0.2)
+        monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+        monkeypatch.setattr(requests, "get", REAL_GET)
+        monkeypatch.setattr(requests.Session, "request", REAL_REQUEST)
+        assert dl() is False
+    assert "timed out" in capsys.readouterr().out
+    assert not (root / "SimLex-999.zip").exists()
