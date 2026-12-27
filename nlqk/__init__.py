@@ -19,7 +19,7 @@ else:
     try: # prefer RAPIDS libraries and GPU over numpy and CPU
         import cupy as np  # Try to import cupy and alias it as np
         _USE_GPU = True
-    except ModuleNotFoundError:
+    except ImportError:  # not installed, or installed without a working CUDA
         import numpy as np  # If cupy not found, import numpy and alias it as np
         _USE_GPU = False
 # import GPUtil  # If you're using GPUtil
