@@ -12,11 +12,7 @@ Vector functionalities:
 """
 
 
-# from typing import Union, Sequence
 from nlqk._backend import np
-
-
-# Example Usage:
 
 
 def cosine_similarity(vec1: np.ndarray, vec2: np.ndarray, tol: float = 1e-12) -> complex:
@@ -36,10 +32,6 @@ def cosine_similarity(vec1: np.ndarray, vec2: np.ndarray, tol: float = 1e-12) ->
     Raises:
         ZeroDivisionError: If either vector has zero length (norm below tolerance).
     """
-    #if not np.iscomplexobj(vec1):
-    #    vec1 = vec1.astype(complex)
-    #if not np.iscomplexobj(vec2):
-    #    vec2 = vec2.astype(complex) # np.ravel(np.asarray(vec2))
     # if vectors are normalized cosine similarity is equivalent to the dot product
     if is_normalized(vec1) and is_normalized(vec2):
         return np.vdot(vec1, vec2)  # vdot conjugates vec1; dot does not
@@ -62,9 +54,7 @@ def is_normalized(vector: np.ndarray, tolerance: float=1e-9) -> bool:
     Returns:
         bool: True if the vector is normalized, False otherwise.
     """
-    if np.isclose(np.linalg.norm(vector), 1.0, rtol=0, atol=tolerance):
-        return True
-    return False
+    return bool(np.isclose(np.linalg.norm(vector), 1.0, rtol=0, atol=tolerance))
 
 
 def normalize(vector: np.ndarray) -> np.ndarray:

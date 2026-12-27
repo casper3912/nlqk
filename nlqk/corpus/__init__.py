@@ -11,12 +11,9 @@ Corpus package
 
 
 import requests
-from sys import platform
-from pathlib import Path
 import zipfile
 import pandas as pd
-import nlqk.defaults # nlqk
-# import nlqk #. # as nlqk
+import nlqk.defaults
 
 
 def download_simlex999() -> bool:
@@ -50,24 +47,21 @@ def download_simlex999() -> bool:
         simlex_file.unlink()  # so that the next call downloads it again
         return False
     # unpack the nouns
-    simlex_main_file = data_folder / nlqk.defaults.SIMLEX_999_FOLDER / nlqk.defaults.SIMLEX_999_FILE
+    simlex_main_file = simlex_folder / nlqk.defaults.SIMLEX_999_FILE
+    if not simlex_main_file.exists():
+        print(f"SimLex-999 file not found: {simlex_main_file}")
+        return False
     try:
-        if simlex_main_file.exists():
-            with open(simlex_main_file, mode='r', encoding='utf-8') as f:
-                # Process the file if needed
-                df = pd.read_csv(f, sep='\t', header=0, encoding='utf-8')
-                df_noun_pairs = df.loc[df['POS'] == 'N']
-                df_noun_pairs.to_csv(data_folder / nlqk.defaults.SIMLEX_999_FOLDER / 'nouns_data.txt', sep='\t', index=False, encoding='utf-8')
-                string_values_list = list(set(df_noun_pairs['word1'].astype(str).tolist() + df_noun_pairs['word2'].astype(str).tolist()))
-                string_values_list.sort()
-                with open(data_folder / nlqk.defaults.SIMLEX_999_FOLDER / 'nouns.txt', mode='w', encoding='utf-8') as nouns_file:
-                    for value in string_values_list:
-                        nouns_file.write(value + '\n')
-                return True
-        else:
-            print(f"SimLex-999 file not found: {simlex_main_file}")
-            return False
-    except IOError as e:
+        with open(simlex_main_file, mode='r', encoding='utf-8') as f:
+            df = pd.read_csv(f, sep='\t', header=0, encoding='utf-8')
+            df_noun_pairs = df.loc[df['POS'] == 'N']
+            df_noun_pairs.to_csv(simlex_folder / 'nouns_data.txt', sep='\t', index=False, encoding='utf-8')
+            string_values_list = list(set(df_noun_pairs['word1'].astype(str).tolist() + df_noun_pairs['word2'].astype(str).tolist()))
+            string_values_list.sort()
+            with open(simlex_folder / 'nouns.txt', mode='w', encoding='utf-8') as nouns_file:
+                for value in string_values_list:
+                    nouns_file.write(value + '\n')
+    except OSError as e:
         print(f"Error accessing file: {e}")
         return False
     return True
