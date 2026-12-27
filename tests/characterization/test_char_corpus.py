@@ -156,23 +156,38 @@ def test_missing_pos_column_raises(serve):
         dl()
 
 
-@pytest.mark.quirk("Q13")
-def test_corrupt_download_raises_then_reports_success(serve, root):
+def test_corrupt_download_fails_then_recovers(serve, root, capsys):
     calls = serve(Resp(b"<html>not a zip</html>"))
-    with pytest.raises(zipfile.BadZipFile):
-        dl()
-    assert dl() is True and len(calls) == 1  # says it worked; there is no corpus
-    assert not (root / "SimLex-999").exists()
+    assert dl() is False
+    assert "Error unpacking file" in capsys.readouterr().out
+    assert not (root / "SimLex-999.zip").exists()
+    serve(Resp(make_zip()))
+    assert dl() is True and len(calls) == 2
+    assert (root / "SimLex-999" / "nouns.txt").exists()
 
 
-@pytest.mark.quirk("Q13")
-def test_failed_archive_then_reports_success(serve):
+def test_damaged_zip_contents_fail_then_recover(serve, root):
+    body = make_zip()
+    start = body.index(b"wife")
+    serve(Resp(body[:start] + b"WIFE" + body[start + 4 :]))  # checksum no longer matches
+    assert dl() is False and not (root / "SimLex-999.zip").exists()
+    serve(Resp(make_zip()))
+    assert dl() is True
+
+
+def test_corrupt_leftover_zip_is_replaced(serve, root):
+    root.mkdir(parents=True)
+    (root / "SimLex-999.zip").write_bytes(b"half a downl")
+    calls = serve(Resp(make_zip()))
+    assert dl() is True and len(calls) == 1
+
+
+def test_archive_without_the_file_keeps_failing(serve):
     serve(Resp(make_zip(name="other.txt")))
-    assert dl() is False and dl() is True
+    assert dl() is False and dl() is False
 
 
-@pytest.mark.quirk("Q13")
-def test_zip_present_but_never_extracted(root):
+def test_existing_zip_is_extracted_without_downloading(root):
     root.mkdir(parents=True)
     (root / "SimLex-999.zip").write_bytes(make_zip())
-    assert dl() is True and not (root / "SimLex-999").exists()
+    assert dl() is True and (root / "SimLex-999" / "nouns.txt").exists()
