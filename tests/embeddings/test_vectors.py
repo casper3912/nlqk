@@ -134,7 +134,6 @@ class TestVectorsComplex(unittest.TestCase):
         """Test pairing with special floating point values"""
         vec = np.array([0.0, -0.0, float('inf'), 1.0])
         result = pair_real_to_complex(vec)
-        expected = np.array([0.0-0.0j, float('inf')+1.0j])
         
         # Check the finite values
         self.assertEqual(result[0], 0.0-0.0j)
@@ -207,9 +206,8 @@ class TestVectorsCosSim(unittest.TestCase):
         vec2 = np.array([1, 2, 3])
         
         # This should handle division by zero gracefully
-        with self.assertRaises((ZeroDivisionError, RuntimeWarning)) or \
-             self.assertWarns(RuntimeWarning):
-            result = cosine_similarity(vec1, vec2)
+        with self.assertRaises(ZeroDivisionError):
+            cosine_similarity(vec1, vec2)
 
     def test_cosine_similarity_precision(self):
         """Test cosine similarity with high precision requirements"""
@@ -619,14 +617,14 @@ class TestVectorsNormalize(unittest.TestCase):
         # Check that the result has unit norm
         # self.assertAlmostEqual(np.linalg.norm(result), 1.0, places=7)
 
-    #def test_normalize_mixed_complex_real(self):
-    #    """Test normalization with mixed complex and real values"""
-    #    result = normalize(np.array([1, 1j, 0, 2+2j])) # |vec| = sqrt(1 + 1 + 0 + 8) = sqrt(10)
-    #    sqrt10 = np.sqrt(10)
-    #    expected = np.array([1/sqrt10, 1j/sqrt10, 0, (2+2j)/sqrt10])
-    #    np.testing.assert_array_almost_equal(result, expected, decimal=7)        
-    #    # Check that the result has unit norm
-    #    # self.assertAlmostEqual(np.linalg.norm(result), 1.0, places=7)
+    def test_normalize_mixed_complex_real(self):
+        """Test normalization with mixed complex and real values"""
+        result = normalize(np.array([1, 1j, 0, 2+2j])) # |vec| = sqrt(1 + 1 + 0 + 8) = sqrt(10)
+        sqrt10 = np.sqrt(10)
+        expected = np.array([1/sqrt10, 1j/sqrt10, 0, (2+2j)/sqrt10])
+        np.testing.assert_array_almost_equal(result, expected, decimal=7)
+        # Check that the result has unit norm
+        # self.assertAlmostEqual(np.linalg.norm(result), 1.0, places=7)
 
     def test_normalize_preserves_direction(self):
         """Test that normalization preserves vector direction"""

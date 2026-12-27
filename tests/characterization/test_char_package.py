@@ -7,9 +7,9 @@ import pytest
 
 import nlqk
 import nlqk.defaults as d
-from nlqk.embeddings import get_embeddings
-from nlqk.embeddings import get_openai_embeddings as oai
+import nlqk.embeddings as emb
 
+oai, get_embeddings = emb.get_openai_embeddings, emb.get_embeddings
 MODELS = ["text-embedding-3-small", "text-embedding-3-large", "text-embedding-ada-002"]
 ROOT = Path(nlqk.__file__).resolve().parents[1]
 
@@ -118,7 +118,6 @@ def test_model_is_checked_before_key():
 def test_public_functions():
 
     import nlqk.corpus
-    import nlqk.embeddings
     import nlqk.embeddings.states as s
     import nlqk.embeddings.vectors as v
 
@@ -126,7 +125,7 @@ def test_public_functions():
         n for n, f in vars(m).items() if inspect.isfunction(f) and f.__module__ == m.__name__
     }
     assert own(nlqk) == {"get_data_folder"} and own(nlqk.corpus) == {"download_simlex999"}
-    assert own(nlqk.embeddings) == {"get_openai_embeddings", "get_embeddings"}
+    assert own(emb) == {"get_openai_embeddings", "get_embeddings"}
     assert own(s) == {"hamiltonian_to_state", "check_states_equal"}
     assert own(v) == {
         "cosine_similarity",
@@ -140,9 +139,7 @@ def test_public_functions():
 
 @pytest.mark.quirk("Q15")
 def test_vector_helpers_not_reexported():
-    import nlqk.embeddings as e
-
-    assert not hasattr(e, "cosine_similarity") and not hasattr(e, "normalize")
+    assert not hasattr(emb, "cosine_similarity") and not hasattr(emb, "normalize")
 
 
 @pytest.mark.quirk("Q14")
