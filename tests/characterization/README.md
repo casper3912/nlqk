@@ -18,7 +18,6 @@ installed they are skipped unless `GITHUB_ACTIONS=true` is set.
 
 | Id | Where | What happens |
 |---|---|---|
-| Q2 | `is_normalized`, `check_states_equal` | A hidden relative tolerance of 1e-5 is added to the tolerance you ask for |
 | Q3 | `cosine_similarity` | Real input returns a float if normalized, otherwise a complex number |
 | Q4 | `pad_vector` | Keeps the input dtype; the docs say complex |
 | Q5 | `pair_real_to_complex` | Pads odd lengths; the docs say it raises an error |

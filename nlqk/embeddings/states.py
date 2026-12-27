@@ -73,4 +73,4 @@ def check_states_equal(psi1: np.ndarray, psi2: np.ndarray, tol: float = 1e-6) ->
     psi1 = psi1 / np.linalg.norm(psi1)
     psi2 = psi2 / np.linalg.norm(psi2)
     inner_product = np.abs(np.vdot(psi1, psi2))
-    return np.isclose(inner_product, 1.0, atol=tol)
+    return np.isclose(inner_product, 1.0, rtol=0, atol=tol)

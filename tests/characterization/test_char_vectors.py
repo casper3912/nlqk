@@ -107,20 +107,24 @@ def test_is_normalized_large_tolerance_is_used():
     assert is_normalized(v, 0.1) is True and is_normalized(v, tolerance=0.01) is False
 
 
-@pytest.mark.quirk("Q2")
 @pytest.mark.parametrize(
     "err,tol,ok",
     [
-        (9e-6, 1e-9, True),
-        (9e-6, 0, True),
-        (-9e-6, 0, True),
-        (1.1e-5, 1e-9, False),
-        (-1.1e-5, 1e-9, False),
-        (1.1e-5, 2e-6, True),
+        (9e-6, 1e-9, False),
+        (-9e-6, 1e-9, False),
+        (5e-10, 1e-9, True),
+        (-5e-10, 1e-9, True),
+        (2e-9, 1e-9, False),
+        (9e-6, 1e-5, True),
     ],
 )
-def test_is_normalized_real_tolerance_is_1e5_plus_requested(err, tol, ok):
+def test_is_normalized_uses_the_requested_tolerance(err, tol, ok):
     assert is_normalized(np.array([1 + err, 0]), tol) is ok
+
+
+def test_is_normalized_default_tolerance_is_1e9():
+    assert is_normalized(np.array([1 + 5e-10, 0])) is True
+    assert is_normalized(np.array([1 + 2e-9, 0])) is False
 
 
 # ---------- cosine_similarity, real
@@ -190,10 +194,9 @@ def test_cos_return_type_depends_on_normalization():
     assert type(cos(np.array([2.0, 0]), np.array([0.6, 0.8]))) is complex
 
 
-@pytest.mark.quirk("Q2")
-def test_cos_can_exceed_one():
+def test_cos_of_nearly_normalized_vector_with_itself_is_one():
     v = np.array([1 + 9e-6, 0])
-    assert cos(v, v) == pytest.approx(1 + 1.8e-5, abs=1e-9)
+    assert cos(v, v) == pytest.approx(1, abs=1e-12)
 
 
 def test_cos_matrix_input_is_flattened():

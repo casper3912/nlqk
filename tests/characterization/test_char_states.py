@@ -128,25 +128,23 @@ def rot(t):
     return np.array([np.cos(t), np.sin(t)])
 
 
-@pytest.mark.quirk("Q2")
 @pytest.mark.parametrize(
     "t,tol,ok",
     [
-        (0.0045, 1e-6, True),
-        (0.0048, 1e-6, False),
-        (0.0044, 0, True),
-        (0.0046, 0, False),
+        # the overlap of two states at angle t is cos(t), about 1 - t**2 / 2
+        (0.0014, 1e-6, True),
+        (0.0015, 1e-6, False),
+        (0.004, 1e-9, False),
         (0.1, 0.01, True),
         (0.2, 0.01, False),
     ],
 )
-def test_effective_tolerance(t, tol, ok):
+def test_states_equal_uses_the_requested_tolerance(t, tol, ok):
     assert bool(eq(rot(0), rot(t), tol)) is ok
 
 
 def test_default_tolerance_is_1e6():
-    t = 0.0045
-    assert eq(rot(0), rot(t)) == eq(rot(0), rot(t), 1e-6) and not eq(rot(0), rot(0.0048))
+    assert eq(rot(0), rot(0.0014)) and not eq(rot(0), rot(0.0015))
 
 
 @pytest.mark.filterwarnings("ignore")

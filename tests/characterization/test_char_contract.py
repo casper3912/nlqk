@@ -41,12 +41,10 @@ def test_result_does_not_depend_on_prior_normalization():
     assert cos(a, b) == pytest.approx(cos(2 * a, 2 * b))
 
 
-@doc("Q2", "np.isclose adds rtol=1e-5")
 def test_is_normalized_honours_tolerance():
     assert not is_normalized(np.array([1 + 5e-6, 0]), 1e-9)
 
 
-@doc("Q2", "np.isclose adds rtol=1e-5")
 def test_states_equal_honours_tolerance():
     assert not eq(np.array([1.0, 0]), np.array([np.cos(0.004), np.sin(0.004)]), 1e-9)
 
